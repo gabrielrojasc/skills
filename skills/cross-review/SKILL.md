@@ -57,7 +57,7 @@ this one owns the push.
 Add this line to the PR description, or to your report when there is no PR:
 
 ```text
-Cross-reviewed: <N> rounds with <model> on <head-sha> against <base-sha>. Verdict: <approved | changes requested | disputed: <ids> | incomplete>
+Cross-review: **<approved | changes requested | disputed: <ids> | incomplete>** after <N> rounds with <model> on <head-sha> against <base-sha>
 ```
 
 The verdict is `approved` when the last round returned `VERDICT: APPROVE`, and

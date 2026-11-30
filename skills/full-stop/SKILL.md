@@ -35,8 +35,13 @@ Git rules require, and ask now if there is none.
    findings, fixes, and rejections, and `cross-review`'s Review brief. When
    Astra finishes or fails, send the result to Fable's thread with
    `t3_thread_send`. Fable decides which findings hold and ends with `READY`,
-   or with `NOT READY` naming each blocker or missing evidence. Add its
-   verdict to the PR description with the head and base SHAs it reviewed.
+   or with `NOT READY` naming each blocker or missing evidence. Put this line
+   under the `cross-review` line in the PR description, replacing any earlier
+   one:
+
+   ```text
+   Readiness: **<READY | NOT READY>** from Fable on <head-sha> against <base-sha>
+   ```
 8. Unless Fable says `READY` on the current head and `babysit-pr`'s end state
    still holds, run `babysit-pr`'s merge-queue check, fix or gather the
    missing evidence as `cross-review`'s Fix section says, push any commits,
