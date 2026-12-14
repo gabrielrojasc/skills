@@ -6,7 +6,7 @@ description: Use when the user explicitly writes 'council'.
 # Council
 
 Advisors gather evidence in parallel and a fresh judge makes the call. Use
-`gpt-6.2-astra`, `claude-fable-5-2`, and `gemini-4-neon` as advisors, and a
+`gpt-6.3-astra`, `claude-fable-5-2`, and `gemini-4-neon` as advisors, and a
 fresh `claude-fable-5-2` as judge, unless the user overrides them.
 
 ## Round
