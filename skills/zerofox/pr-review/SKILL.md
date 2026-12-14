@@ -41,8 +41,7 @@ when the PR's title, branch, body, or commits name a Linear issue, such as
 `EPL-123`. Run the reviewer on Codex, or on Claude when the commits or branch
 show Codex wrote the PR, such as a `codex/` branch, using `delegate_task` when
 that isn't your own provider. Without `delegate_task`, run it as your own
-subagent. Pick one rung per head from the diff and use it for every reviewer
-and verifier.
+subagent.
 
 The reviewer judges the diff against these standards, read from `src/`: the
 repository's `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the docs they point

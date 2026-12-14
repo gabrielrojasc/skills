@@ -14,9 +14,9 @@ authorization, secrets, deletion of stored data, or concurrency.
 
 ## Review
 
-Start each round with a new `delegate_task` call to the other provider at the
-chosen rung. Ask for a review of `<base>...HEAD` in the worktree's absolute
-path against the change's intent, and add to the `review-revise` brief:
+Start each round with a new `delegate_task` call to the other provider.
+Give the reviewer the worktree's absolute path and ask them to review
+`<base>...HEAD` against the change's intent. Add to the `review-revise` brief:
 
 > Don't edit files. Skip style preferences, but flag a broken rule from the
 > repository's docs or style guide. Flag code, tests, or guards the intent

@@ -27,8 +27,8 @@ Git rules require, and ask now if there is none.
 6. Prove the change again if the last proof failed or behavior changed after
    it. On failure, go to step 8.
 7. Unless Fable said `READY` on the current head in this run, start two new
-   `delegate_task` calls in parallel at the `consequential` rung's effort,
-   Astra on `gpt-6.3-astra` and Fable on `claude-fable-5-2`. Ask each whether
+   `delegate_task` calls in parallel at `xhigh` effort, one for Astra on
+   `gpt-6.3-astra` and one for Fable on `claude-fable-5-2`. Ask each whether
    the PR is ready to merge and deploy, apart from pending approvals. Leave
    deploy out only when the repository ships nothing deployable, such as a
    docs-only repository. Give each the PR, the proof, every review round's
