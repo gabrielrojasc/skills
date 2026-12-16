@@ -1,7 +1,7 @@
 # Evals
 
 `pr-review/` drives real Claude Code and Codex runs against fixture PRs. The
-headers of `run-suite.sh` and `run-rungs.sh` document their options.
+headers of `run-suite.sh` and `run-pr-review.sh` document their options.
 
 Run every eval in both Claude Code and Codex.
 
@@ -27,24 +27,18 @@ against a run without it to tell a weak description from a competing skill.
 
 ## Test variants in isolation
 
-Test a change to rung agents or global instructions in an isolated config, and
-leave the user's live files untouched: other sessions read them during the run,
-and an interrupted run can leave a variant in place.
+Test global instructions in an isolated config. Other sessions read the user's
+live files during the run, and an interrupted run can leave a variant in place.
 
 - **Codex:** build a home that symlinks every entry of `~/.codex` except
-  `agents/` and `AGENTS.md`, put the variant's copies of those two there, and
-  run with `CODEX_HOME=<home>`. Auth, config, plugins, and `sessions/` stay
-  shared, so `score-rungs.py` still finds the sessions. Variants with separate
-  homes run in parallel. Before a full run, confirm the variant loaded: have
-  `codex exec` quote the changed description, and grep its session file for the
-  changed `AGENTS.md` line.
-- **Claude Code:** `claude --agents '<json>'` overrides same-named user agents
-  for one session. There is no verified way to swap the user's global
-  instructions: `CLAUDE_CONFIG_DIR` logs out on macOS and drops
-  `~/.claude.json`, and `--setting-sources project,local` also drops user skills
-  and agents.
-  `run-rungs.sh` doesn't pass `--agents` yet, and `score-rungs.py` reads Claude
-  effort from `~/.claude/agents/`.
+  `AGENTS.md`. Put the variant's `AGENTS.md` there and run with
+  `CODEX_HOME=<home>`. Auth, config, plugins, and `sessions/` stay shared.
+  Variants with separate homes run in parallel. Before a full run, confirm
+  that the session file contains the changed `AGENTS.md` line.
+- **Claude Code:** there is no verified way to swap the user's global
+  instructions. `CLAUDE_CONFIG_DIR` logs out on macOS and drops
+  `~/.claude.json`. The `--setting-sources project,local` flag also drops
+  user skills and agents.
 
 ## Long runs
 

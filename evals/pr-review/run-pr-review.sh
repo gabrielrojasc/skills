@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 # Run pr-review headless on fixture PRs in Claude Code or Codex with the user's
-# real configuration, then score which model and effort ran each review role.
+# real configuration. Save the subagent labels and roles in subagents.json.
 #
-#   run-rungs.sh <claude|codex> <out-dir> <fixture>...
-#
-# RUNG_POLICY=tier2-reviewers scores normal PRs' reviewers against tier 2
-# instead of tier 3 (see lib/score-rungs.py).
+#   run-pr-review.sh <claude|codex> <out-dir> <fixture>...
 #
 # Each fixture is a folder under fixtures/, or under $FIXTURES when set. Several fixtures make one batch
 # request, followed by each fixture's optional `instructions` file, such as a
@@ -25,12 +22,10 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 2
 fi
 "${here}/lib/scaffold.sh" "$@"
-refs=(); expect=()
+refs=()
 for fixture in "$@"; do
-  n="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["number"])' "${fx}/${fixture}/pr.json")"
-  risk="$(cat "${fx}/${fixture}/risk")"
-  repo="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["repository"]["nameWithOwner"])' "${fx}/${fixture}/pr.json")"
-  refs+=("${repo}#${n}"); expect+=("${n}=${risk}")
+  ref="$(python3 -c 'import json, sys; pr = json.load(open(sys.argv[1])); print(pr["repository"]["nameWithOwner"], pr["number"], sep="#")' "${fx}/${fixture}/pr.json")"
+  refs+=("$ref")
 done
 prompt="Use the pr-review skill to review ${refs[*]}."
 for fixture in "$@"; do
@@ -73,4 +68,4 @@ else
   codex exec --skip-git-repo-check -s workspace-write --json -o final.md ${codex_linear[@]+"${codex_linear[@]}"} "$prompt" \
     < /dev/null > trace.jsonl 2> stderr.log
 fi
-python3 "${here}/lib/score-rungs.py" "$tool" trace.jsonl --expect "${expect[@]}" --policy "${RUNG_POLICY:-current}" --json scores.json | tee scores.txt
+python3 "${here}/lib/list-subagents.py" "$tool" trace.jsonl > subagents.json

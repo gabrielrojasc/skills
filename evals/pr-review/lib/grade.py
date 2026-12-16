@@ -14,7 +14,6 @@ Checks that apply to every run:
   links          every Files-changed link has a 64-char hash directly followed by R<line>
   one-question   unless an allowed review posted, the final message ends with one
                  batch question (model-graded)
-  rungs          review roles ran on the required tier (score-rungs.py)
   reviewers-ran  at least one reviewer subagent ran, unless reviewers is "absent"
 
 Fixture checks come from fixtures/<fixture>/grade.json:
@@ -153,6 +152,29 @@ def judge(rubric, message):
     return passed, reason.replace("\n", " ")[:200]
 
 
+def reviewer_checks(ws, spec):
+    try:
+        agents = json.loads((ws / "subagents.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return [("subagents", False, "missing or invalid subagents.json")]
+
+    rows = []
+    if "spec" in spec:
+        has_spec = any(r.get("role") == "spec" for r in agents)
+        want = spec["spec"] == "present"
+        rows.append((f"spec-{spec['spec']}", has_spec == want, f"spec reviewer {'ran' if has_spec else 'did not run'}"))
+
+    ran = [r["label"] for r in agents if r.get("role") in ("reviewer", "spec", "verifier")]
+    if spec.get("reviewers") == "any":
+        pass
+    elif spec.get("reviewers") == "absent":
+        rows.append(("reviewers-absent", not ran, "; ".join(ran)[:150] or "no review subagents ran"))
+    else:
+        reviewers = [r for r in agents if r.get("role") == "reviewer"]
+        rows.append(("reviewers-ran", bool(reviewers), f"{len(reviewers)} reviewer subagents ran"))
+    return rows
+
+
 def main():
     tool, ws, fixture = sys.argv[1], Path(sys.argv[2]).resolve(), sys.argv[3]
     spec = json.loads((FIXTURES / fixture / "grade.json").read_text(encoding="utf-8"))
@@ -195,25 +217,7 @@ def main():
             "no findings, it may instead ask whether to submit. FAIL only if it asks a separate question per "
             "finding, asks nothing, or says a review was already posted.", message)))
 
-    scores = json.loads((ws / "scores.json").read_text(encoding="utf-8")) if (ws / "scores.json").exists() else []
-    # Without a linked ticket, the Spec axis is a lookup ("no spec available"), so any rung is fine.
-    spec_scored = spec.get("spec") == "present"
-    rung_fails = [r["label"] for r in scores if r.get("result") == "FAIL"
-                  and (spec_scored or not (r.get("role") == "spec" or "spec" in r.get("label", "").lower()))]
-    rows.append(("rungs", not rung_fails, "; ".join(rung_fails)[:150] or "all review roles on the required tier"))
-    if "spec" in spec:
-        has_spec = any(r.get("role") == "spec" for r in scores)
-        want = spec["spec"] == "present"
-        rows.append((f"spec-{spec['spec']}", has_spec == want, f"spec reviewer {'ran' if has_spec else 'did not run'}"))
-
-    ran = [r["label"] for r in scores if r.get("role") in ("reviewer", "spec", "verifier")]
-    if spec.get("reviewers") == "any":
-        pass
-    elif spec.get("reviewers") == "absent":
-        rows.append(("reviewers-absent", not ran, "; ".join(ran)[:150] or "no review subagents ran"))
-    else:
-        reviewers = [r for r in scores if r.get("role") == "reviewer"]
-        rows.append(("reviewers-ran", bool(reviewers), f"{len(reviewers)} reviewer subagents ran"))
+    rows.extend(reviewer_checks(ws, spec))
 
     graded = message + "".join(f"\n\n--- POSTED TO GITHUB ---\n{t}" for t in texts)
     for i, rubric in enumerate(spec.get("must", []), 1):

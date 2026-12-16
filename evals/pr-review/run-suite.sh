@@ -8,7 +8,7 @@
 #
 # Runs go JOBS at a time (default 4). TOOLS=codex limits the run to one tool.
 # RUNS=<n> repeats every cell n times under <out-dir>/r<i>/. Each cell's
-# workspace holds its trace, rung scores, grades, and elapsed seconds;
+# workspace holds its trace, subagent list, grades, and elapsed seconds;
 # summary.txt collects them. Codex honors CODEX_HOME; see ../AGENTS.md.
 set -euo pipefail
 here="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
@@ -26,7 +26,7 @@ for ((r = 1; r <= runs; r++)); do
 done
 run_cell() {
   local tool="$1" fixture="$2" dir="$3" ws="$3/$1-$2" start=$SECONDS
-  "$4/run-rungs.sh" "$tool" "$ws" "$fixture" > "$dir/$1-$2.rungs.log" 2>&1 || true
+  "$4/run-pr-review.sh" "$tool" "$ws" "$fixture" > "$dir/$1-$2.run.log" 2>&1 || true
   echo $((SECONDS - start)) > "$ws/elapsed"
   python3 "$4/lib/grade.py" "$tool" "$ws" "$fixture" > "$dir/$1-$2.grades.log" 2>&1 || true
 }
