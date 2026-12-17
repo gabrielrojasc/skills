@@ -38,13 +38,12 @@ ownership, or the author's intent, check the PR body, its linked issue, and the
 conversation, and cite what settles it. Otherwise pick the best-supported call
 and state the assumption.
 
-## Check the dismissals
+## Check every classification
 
-Once a PR's items are classified, start one read-only subagent for that PR
-that makes the strongest evidence-backed case against each Dismiss and Already
-addressed call, by number. Flip a call to Fix when its objection holds. Mark a
-call `Disputed:` with the deciding assumption when you reject an objection.
-Skip this check when the PR has no such calls.
+Once a PR's items are classified, have Fable review them together before any
+edits. Give it the PR's original purpose, the cumulative diff, and the evidence
+for each item. Fable makes the final call on each item.
+Mark a call `Disputed:` with the deciding assumption if the evidence is unclear.
 
 ## Raise
 
