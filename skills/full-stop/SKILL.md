@@ -9,8 +9,8 @@ The user said "full stop" because they won't watch this thread. Work unattended
 until the PR has a `READY` verdict for merge and deploy. When the user only
 mentions the phrase, for example asking what it means, work normally instead.
 
-For **Ready to ship**, use `gpt-6.3-astra` as lead reviewer and
-`claude-fable-5-2` as second reviewer.
+For **Ready to ship**, use `claude-fable-5-2` as lead reviewer and
+`gpt-6.3-astra` as second reviewer.
 
 Before step 1, confirm the Linear issue for the `ref:` footer the user-level
 Git rules require, and ask now if there is none.
@@ -38,9 +38,10 @@ Git rules require, and ask now if there is none.
 
    When the second reviewer finishes or fails, send the result to the lead
    reviewer's thread with `t3_thread_send`. The lead reviewer weighs both
-   reviews or accounts for the failure, then returns `READY` or `NOT READY`
-   with each blocker or missing piece of evidence. If the lead reviewer
-   fails, hand off as Blocked.
+   reviews or accounts for the failure, drops findings that don't change
+   whether the PR is ready to merge and deploy, then returns `READY` or
+   `NOT READY` with each blocker or missing piece of evidence. If the lead
+   reviewer fails, hand off as Blocked.
 
    In the PR description, put this line below the `cross-review` verdict.
    Replace any previous `Readiness` or `Ready to ship` line. Use a green
