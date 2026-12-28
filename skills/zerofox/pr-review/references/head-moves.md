@@ -1,7 +1,7 @@
 # When the head moves
 
-Start a folder for the new head, with its own `src/`, and carry forward the
-finding IDs, drafts, and triage decisions. Don't restart triage.
+Start a folder for the new head, with its own `src/` and `base/`, and carry
+forward the finding IDs, drafts, and triage decisions. Don't restart triage.
 
 1. If findings carried over, a fresh verifier checks each against the new head,
    as in Verify, and returns **still applies** (re-anchored to its new line),

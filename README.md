@@ -86,8 +86,8 @@ architecture, and review. They are intentionally not copied here.
   simpler routes, applies the api-specialist lens to every riskive/API PR and
   adds a spec review for its own team's authors, verifies every finding with a
   fresh agent, +1s bot comments it agrees with, raises only the findings that
-  need the user's judgment, posts low-risk approvals and questions on its own,
-  and asks before any other.
+  need the user's judgment, posts low-risk approvals with no findings on its
+  own, and asks before any other.
 
 ### Bots
 
