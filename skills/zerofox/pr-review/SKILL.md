@@ -101,9 +101,8 @@ A finding is a problem the diff introduces, or one that predates it in code it
 touches. It names who is affected, the case they hit, and what goes wrong if
 the change ships as written, with the evidence in the diff and the code or
 instructions it affects. A `question:` instead names the missing fact and the
-decision it affects. The reviewer, the Spec reviewer, and the verifier judge
-each finding and +1 separately against this bar. A real defect meets it
-however small its fix.
+decision it affects. Apply this bar to each finding and +1. For a nit,
+name the benefit and who gets it.
 
 A missing test or a difference from the ticket is a finding only with such a
 case. For a missing test, the case is the regression the tests would miss. A
@@ -112,12 +111,9 @@ label. For a copy of existing logic, the case is the edit that would leave the
 copies inconsistent and what then goes wrong. A test that passes even when the
 behavior it claims to check breaks is a finding.
 
-Two problems are findings without such a case. One is a broken documented rule
-whose scope covers the changed code. The other is code or prose that does
-nothing but must still be read and maintained, such as a redundant wrapper,
-speculative abstraction, duplicated state, needless configuration, a check
-for an impossible state, or a comment that narrates code. By itself, each is
-a `suggestion (non-blocking)`.
+For a broken rule, cite the document and line and say what the rule protects
+here. For needless code or prose, name the maintenance cost of keeping it.
+Neither alone makes a blocker.
 
 Check what the PR, its commits, the ticket, and the author's replies say is
 deliberate or deferred. Leave out the documented limitation itself, report
@@ -139,23 +135,13 @@ everyone in while its service is down. When a separate failure does the harm,
 such as an outage, a later misconfiguration, or an employee misusing access
 they already have, it is not a security case and is at most a suggestion.
 
-Everything else goes in the notes: preferences, nits a formatter or linter
-would fix, even when a documented rule asks for them, style that hides no
-bug, "cleaner" or "shorter", equally valid alternatives, speculative
-benefits, extra defense or error handling for cases the code can't reach, and
-short docstrings that restate the code.
+A security case counts as demonstrated severe harm.
 
-Label each finding:
+Keep formatter and linter fixes in the notes even for documented rules.
+Record other points below the bar there too.
 
-- `issue (blocking):` a defect in what the code does that normal use of what
-  the PR adds or changes will hit, or a security case, which blocks even in
-  new code or on a rare input. Normal use includes existing callers of changed
-  code, whatever the PR's purpose, and the failure, race, or input the PR
-  exists to handle.
-- `suggestion (non-blocking):` a defect that shows only on a path outside the
-  PR's purpose, in a rare case, in a developer's local setup or tools that the
-  PR doesn't change, or as a small performance cost. Also a concrete problem
-  with a test, documentation, or maintenance, such as a stale PR description.
+Normal use includes existing callers of changed code. For other labels:
+
 - `issue (non-blocking, pre-existing):` a problem that predates the diff.
   Mark a small fix optional, and suggest a follow-up for a larger one.
 - `question:` a fact only the author has, such as intent or a deployment
@@ -172,7 +158,7 @@ does, or what its ticket asks for and the PR doesn't say it leaves out.
 
 Write each finding as the problem, the case the bar asks for, and one
 correction. When one correction fixes several problems, name each, since the
-author may fix it another way. For a broken rule, also cite the doc and line.
+author may fix it another way.
 The correction is the smallest that works, deleting or narrowing code before
 adding a lock, cache, helper, or option. Prefer a casual question ("do we need
 X here so Y happens?") when the author is senior or the fix is obvious. Name
@@ -180,23 +166,20 @@ the specific problem, never "slop", and leave out who or what wrote it.
 
 ## Verify
 
-A fresh read-only verifier per report checks each finding against the
-[Finding bar](#finding-bar), the source at the head and the base, the threads,
-the standards, and, for Spec, the ticket. It reads the report and primary
-sources only, and returns `confirmed`, `revised` with a corrected draft, or
-`refuted`, each with one line of evidence. It refutes anything below the bar,
-such as a nit labeled as a suggestion. For each `issue (blocking)` it repeats
-the failure trace and the `base/` check, gives one line of evidence for each,
-and returns a finding that fails either as `revised` with the label it earns,
-or as `refuted` when it earns none. It checks each simpler route: the code or
-feature it names exists at the head and keeps the required behavior. It
-confirms the reviewer's risk rating or corrects it with a reason per path, and
-Triage and Submit use the verified rating. Drop refuted findings and routes,
-with their reasons, into `triage.md`.
+Use one fresh read-only verifier per report. Have Claude verify Codex reports
+and Codex verify Claude reports. Check each finding and +1 against the
+[Finding bar](#finding-bar), the head and base, the threads, the standards
+and, for Spec, the ticket. Read only the report and primary sources.
 
-Set the event from the verified labels of confirmed and revised findings
-and +1s, pre-existing ones excluded: `REQUEST_CHANGES` for any
-`issue (blocking)`; otherwise `COMMENT` for a `question`; otherwise `APPROVE`.
+Return `confirmed`, `revised` with a corrected draft, or `refuted`, each with
+one line of evidence. Correct severity in either direction. Leave trimming
+to Triage. For each proposed or verified `issue (blocking)`, repeat
+the failure trace and the `base/` check, give one line of evidence for each,
+and return a finding that fails either as `revised` with the label it earns,
+or as `refuted` when it earns none. Check that each simpler route exists at
+the head and keeps the required behavior. Confirm or correct the risk rating
+with a reason per path. Triage and Submit use the verified rating.
+Record refuted findings and routes with reasons in `triage.md`.
 
 ## Triage
 
@@ -207,6 +190,23 @@ Raise a finding for the user's judgment when it blocks, contradicts what the
 author or another human reviewer said, or rests on an ambiguous ticket line.
 Also raise one that Verify lowered from `issue (blocking)`, with the
 verifier's evidence. Every other finding, +1s included, is routine.
+
+Record all confirmed and revised findings and +1s before trimming. Keep
+raised items visible even when omitted from posting. Merge findings across
+reports that share a correction. Name each problem, keep the IDs and use
+the strongest label. Avoid a duplicate comment and +1 for the same concern.
+Trim routine items using the user-level review rules, without changing
+severity.
+
+Omit nits and their +1s unless a kept issue, suggestion or question
+(including a +1) accompanies them or the user asks to post nits alone.
+Record omissions in `triage.md`.
+
+Before showing the verdict, set the event from kept findings and +1s,
+excluding pre-existing issues. Any blocker means `REQUEST_CHANGES`. Otherwise
+a question means `COMMENT`. Otherwise use `APPROVE`, even for suggestions
+alone. Recheck what stays and recompute the event after user edits, after
+a head change and before submission. Show any changed batch for approval.
 
 When an HTML render tool is available, show the verdict header from [Rendered
 header](references/rendered-report.md). Then report in Markdown:
@@ -239,14 +239,15 @@ verifier checks only its claim and anchor. Record every decision in
 
 ## Submit
 
-A review with no findings is an `APPROVE`, never a `COMMENT`, even under an
-instruction to post only `COMMENT` reviews.
+Standing permission to submit an `APPROVE` requires nothing to post after
+trimming. Before trimming, there must be no confirmed or revised findings
+or +1s other than nits. Never turn an approval into a comment to satisfy a
+`COMMENT`-only instruction.
 
-The user grants standing permission to submit an `APPROVE` with no findings
-or +1s when the risk is `low`, no simpler route was confirmed, Triage lists
-no left-out limitation or proof-of-concept statement, and the diff doesn't
-touch authentication, authorization, stored-data schemas, CI or
-infrastructure, or irreversible behavior. Also submit a batch the user
+Standing permission also requires low risk, no confirmed simpler route,
+no left-out limitation or proof-of-concept statement in Triage, and no
+changes to authentication, authorization, stored-data schemas, CI,
+infrastructure or irreversible behavior. Also submit a batch the user
 approved as shown. Show any other review exactly and ask. An instruction not
 to approve forbids posting the approval, not asking.
 

@@ -40,9 +40,9 @@ and state the assumption.
 
 ## Check every classification
 
-Once a PR's items are classified, have Fable review them together before any
-edits. Give it the PR's original purpose, the cumulative diff, and the evidence
-for each item. Fable makes the final call on each item.
+Before editing, have the other provider review each PR's classifications
+together. Give it the PR's purpose, cumulative diff, and evidence for each
+item. It decides routine items. Raise the rest as below.
 Mark a call `Disputed:` with the deciding assumption if the evidence is unclear.
 
 ## Raise

@@ -18,26 +18,22 @@ Start each round with a new `delegate_task` call to the other provider.
 Give the reviewer the worktree's absolute path and ask them to review
 `<base>...HEAD` against the change's intent. Add to the `review-revise` brief:
 
-> Don't edit files. Skip style preferences, but flag a broken rule from the
-> repository's docs or style guide. Flag code, tests, or guards the intent
-> doesn't need. Start each finding with a Conventional Comments label:
-> `issue (blocking):` for a bug callers will hit in the intended behavior,
-> security and data-loss risks included, `nitpick (non-blocking):` for
-> anything else, or `question:`. Give each finding an ID, such as `F1`, and
-> keep IDs across rounds. End with `VERDICT: APPROVE` or `VERDICT: CHANGES`.
+> Don't edit files.
+> Check repository rules and flag code, tests or guards the change doesn't
+> need. Use Conventional Comments labels. Give each finding a stable ID such
+> as `F1`. End with `VERDICT: APPROVE` or `VERDICT: CHANGES`.
 
 Record the round's head and base SHAs, and answer the reviewer's questions
 yourself.
 
 ## Fix
 
-Adjudicate as `review-revise` says. A finding about another path, a rare case,
-or a small cost is a nitpick whatever its label, unless its harm is severe.
+Adjudicate as `review-revise` says. Recheck the label against the evidence.
 Fix with the smallest change, deleting or narrowing code before adding a lock,
 cache, helper, or option.
-Decline a nitpick outside the change's purpose in one line and list it as a
-follow-up. Don't accept a finding just to end the loop, and when review grew
-the diff, cut before the next round. Run the checks and commit.
+Decline a non-blocking finding outside the change's purpose in one line and
+list it as a follow-up. Don't accept a finding just to end the loop, and when
+review grew the diff, cut before the next round. Run the checks and commit.
 
 ## Re-review
 
